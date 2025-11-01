@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Profile Explorer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+      :root {
+        --primary: #2a2a72;
+        --secondary: #4c2885;
+        --accent: #6e40c9;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --gray: #6c757d;
+        --success: #28a745;
+        --error: #dc3545;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: var(--light);
+        font-family: 'Inter', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+        padding: 2rem 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+      }
+
+      .logo i {
+        font-size: 2.5rem;
+        color: var(--light);
+      }
+
+      .logo h1 {
+        font-size: 2.2rem;
+        font-weight: 600;
+        background: linear-gradient(90deg, #fff 0%, #e2e8f0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .tagline {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        font-weight: 300;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .user-form {
+        width: 100%;
+        margin-bottom: 2rem;
+        position: relative;
+      }
+
+      .search-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .user-form input {
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--border-radius);
+        color: var(--light);
+        padding: 1.2rem 1rem 1.2rem 3rem;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 400;
+        transition: var(--transition);
+      }
+
+      .user-form input:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.5);
+        background-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 0 3px rgba(110, 64, 201, 0.3);
+      }
+
+      .user-form input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 1rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.2rem;
+        z-index: 1;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 2.5rem;
+        margin: 0 auto;
+        transition: var(--transition);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .user-card {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .avatar-container {
+        position: relative;
+      }
+
+      .avatar {
+        border-radius: 50%;
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+      }
+
+      .avatar:hover {
+        transform: scale(1.03);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+
+      .user-info h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .user-info .username {
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 400;
+        font-size: 1.2rem;
+      }
+
+      .user-bio {
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .stats {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .stat {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 0.8rem 1.2rem;
+        text-align: center;
+        flex: 1;
+        transition: var(--transition);
+      }
+
+      .stat:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-3px);
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: block;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 0.3rem;
+      }
+
+      .repos-section h3 {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .repos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+
+      .repo {
+        text-decoration: none;
+        color: var(--light);
+        background: rgba(110, 64, 201, 0.7);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 0.5rem 0.9rem;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .repo:hover {
+        background: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(110, 64, 201, 0.4);
+      }
+
+      .error-card {
+        text-align: center;
+        padding: 3rem 2rem;
+      }
+
+      .error-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: rgba(220, 53, 69, 0.7);
+      }
+
+      .error-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .error-card p {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        border-top-color: var(--light);
+        animation: spin 1s linear infinite;
+        margin-bottom: 1rem;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .profile-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--light);
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        transition: var(--transition);
+        font-size: 0.9rem;
+      }
+
+      .profile-link:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      footer {
+        margin-top: 3rem;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 768px) {
+        .user-card {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          text-align: center;
+        }
+
+        .stats {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .user-info h2 {
+          justify-content: center;
+        }
+
+        .card {
+          padding: 2rem 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .logo h1 {
+          font-size: 1.8rem;
+        }
+
+        .tagline {
+          font-size: 1rem;
+        }
+
+        .card {
+          padding: 1.5rem 1rem;
+        }
+
+        .avatar {
+          width: 120px;
+          height: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo">
+          <i class="fab fa-github"></i>
+          <h1>GitHub Explorer</h1>
+        </div>
+        <p class="tagline">Search and explore GitHub profiles with a clean, professional interface</p>
+      </header>
+
+      <form class="user-form" id="form">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="search" placeholder="Enter GitHub username...">
+        </div>
+      </form>
+
+      <main id="main">
+        <div class="card loading" id="default-state">
+          <div class="spinner"></div>
+          <p>Enter a GitHub username to get started</p>
+        </div>
+      </main>
+
+      <footer>
+        <p>GitHub Profile Explorer &copy; 2023</p>
+      </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.0/axios.min.js" integrity="sha512-DZqqY3PiOvTP9HkjIWgjO6ouCbq+dxqWoJZ/Q+zPYNHmlnI2dQnbJ5bxAHpAMw+LXRm4D72EIRXzvcHQtE8/VQ==" crossorigin="anonymous"></script>
+    <script>
+      const APIURL = 'https://api.github.com/users/'
+
+      const main = document.getElementById('main')
+      const form = document.getElementById('form')
+      const search = document.getElementById('search')
+      const defaultState = document.getElementById('default-state')
+
+      // Remove default state when user starts typing
+      search.addEventListener('input', () => {
+        if (search.value.trim() !== '') {
+          defaultState.style.display = 'none'
+        } else {
+          defaultState.style.display = 'flex'
+        }
+      })
+
+      async function getUser(username) {
+        try {
+          showLoading()
+          const { data } = await axios(APIURL + username)
+
+          createUserCard(data)
+          getRepos(username)
+        } catch(err) {
+          if(err.response.status == 404) {
+            createErrorCard('No GitHub profile found with this username')
+          } else {
+            createErrorCard('An error occurred while fetching the profile')
+          }
+        }
+      }
+
+      async function getRepos(username) {
+        try {
+          const { data } = await axios(APIURL + username + '/repos?sort=updated&per_page=5')
+
+          addReposToCard(data)
+        } catch(err) {
+          console.error('Problem fetching repos:', err)
+        }
+      }
+
+      function showLoading() {
+        main.innerHTML = `
+          <div class="card loading">
+            <div class="spinner"></div>
+            <p>Searching GitHub...</p>
+          </div>
+        `
+      }
+
+      function createUserCard(user) {
+        const userID = user.name || user.login
+        const userBio = user.bio ? `<p class="user-bio">${user.bio}</p>` : ''
+        const cardHTML = `
+        <div class="card">
+          <div class="user-card">
+            <div class="avatar-container">
+              <img src="${user.avatar_url}" alt="${user.name}" class="avatar">
+            </div>
+            <div class="user-info">
+              <h2>${userID} <span class="username">@${user.login}</span></h2>
+              ${userBio}
+
+              <div class="stats">
+                <div class="stat">
+                  <span class="stat-value">${user.followers}</span>
+                  <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value">${user.following}</span>
+                  <span class="stat-label">Following</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value">${user.public_repos}</span>
+                  <span class="stat-label">Repositories</span>
+                </div>
+              </div>
+
+              <div class="repos-section">
+                <h3><i class="fas fa-code-branch"></i> Recent Repositories</h3>
+                <div id="repos" class="repos"></div>
+              </div>
+
+              <a href="${user.html_url}" target="_blank" class="profile-link">
+                <i class="fab fa-github"></i> View Full Profile on GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+        `
+        main.innerHTML = cardHTML
+      }
+
+      function createErrorCard(msg) {
+        const cardHTML = `
+          <div class="card error-card">
+            <div class="error-icon">
+              <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h2>Profile Not Found</h2>
+            <p>${msg}</p>
+          </div>
+        `
+
+        main.innerHTML = cardHTML
+      }
+
+      function addReposToCard(repos) {
+        const reposEl = document.getElementById('repos')
+
+        if (repos.length === 0) {
+          reposEl.innerHTML = '<p style="color: rgba(255,255,255,0.7)">No repositories found</p>'
+          return
+        }
+
+        repos.forEach(repo => {
+          const repoEl = document.createElement('a')
+          repoEl.classList.add('repo')
+          repoEl.href = repo.html_url
+          repoEl.target = '_blank'
+          repoEl.innerHTML = `<i class="fas fa-book"></i> ${repo.name}`
+
+          reposEl.appendChild(repoEl)
+        })
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+
+        const user = search.value.trim()
+
+        if(user) {
+          getUser(user)
+        }
+      })
+
+      // Load a sample profile on initial load
+      window.addEventListener('DOMContentLoaded', () => {
+        // Uncomment the line below if you want to load a sample profile on page load
+        // getUser('github')
+      })
+    </script>
+  </body>
+</html>
